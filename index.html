@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>JNV Gajner Alumni Meet - Photo Frame</title>
+  <title>JNV Gajner Alumni Meet 2026 - Photo Frame</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -13,22 +13,21 @@
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
-      padding: 12px;
+      padding: 14px;
     }
-    header { text-align: center; margin-bottom: 10px; }
-    header h1 { font-size: 1.15rem; color: #facc15; letter-spacing: 0.3px; }
-    header p { font-size: 0.8rem; color: #cbd5e1; margin-top: 2px; }
-    .note-box {
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: #93c5fd;
-      font-size: 0.75rem;
-      padding: 6px 10px;
-      border-radius: 8px;
-      margin-bottom: 10px;
+    header {
       text-align: center;
-      max-width: 440px;
-      width: 100%;
+      margin-bottom: 12px;
+    }
+    header h1 {
+      font-size: 1.2rem;
+      color: #facc15;
+      letter-spacing: 0.3px;
+    }
+    header p {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-top: 3px;
     }
     .canvas-wrapper {
       position: relative;
@@ -38,21 +37,26 @@
       background: #1e293b;
       border-radius: 14px;
       overflow: hidden;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
       touch-action: none;
       border: 2px solid #334155;
     }
-    canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
     canvas:active { cursor: grabbing; }
     .hint-overlay {
       position: absolute;
-      bottom: 8px;
+      bottom: 10px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.8);
       color: #f8fafc;
-      font-size: 0.72rem;
-      padding: 4px 10px;
+      font-size: 0.75rem;
+      padding: 4px 12px;
       border-radius: 20px;
       pointer-events: none;
       white-space: nowrap;
@@ -65,7 +69,11 @@
       flex-direction: column;
       gap: 10px;
     }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
     button, .file-btn {
       border: none;
       border-radius: 10px;
@@ -93,15 +101,28 @@
       gap: 10px 14px;
       border: 1px solid #334155;
     }
-    .slider-group { display: flex; flex-direction: column; gap: 4px; }
-    .slider-group label { font-size: 0.75rem; color: #cbd5e1; display: flex; justify-content: space-between; }
-    input[type="range"] { width: 100%; accent-color: #eab308; cursor: pointer; }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-group label {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #eab308;
+      cursor: pointer;
+    }
     input[type="file"] { display: none; }
     #cameraModal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.92);
+      background: rgba(0, 0, 0, 0.92);
       z-index: 100;
       flex-direction: column;
       align-items: center;
@@ -117,31 +138,33 @@
       background: #000;
       transform: scaleX(-1);
     }
-    .cam-actions { display: flex; gap: 12px; margin-top: 16px; width: 100%; max-width: 420px; }
-    .cam-actions button { flex: 1; padding: 13px; }
+    .cam-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .cam-actions button { flex: 1; padding: 12px; font-size: 0.85rem; }
   </style>
 </head>
 <body>
 
   <header>
     <h1>JNV Gajner Alumni Meet 2026</h1>
-    <p>Apni photo lagayein aur frame save karein</p>
+    <p>Add your photo and save your official frame</p>
   </header>
-
-  <div class="note-box">
-    💡 WhatsApp mein camera na khule to upar <b>⋮</b> par click karke <b>"Open in Chrome"</b> karein.
-  </div>
 
   <div class="canvas-wrapper">
     <canvas id="editorCanvas" width="1080" height="1080"></canvas>
-    <div class="hint-overlay">Photo set karne ke liye ungli se khiskayein</div>
+    <div class="hint-overlay">Drag or pinch to adjust your photo</div>
   </div>
 
   <div class="controls">
     <div class="btn-row">
-      <button class="btn-camera" id="openCamBtn">📷 Camera Kholen</button>
+      <button class="btn-camera" id="openCamBtn">📷 Open Camera</button>
       <label class="file-btn btn-gallery">
-        🖼️ Gallery Se Chunein
+        🖼️ Choose Photo
         <input type="file" id="galleryInput" accept="image/*" />
       </label>
     </div>
@@ -167,16 +190,16 @@
 
     <div class="btn-row">
       <button class="btn-reset" id="resetBtn">↺ Reset</button>
-      <button class="btn-save" id="saveBtn">⬇️ Gallery Mein Save</button>
+      <button class="btn-save" id="saveBtn">⬇️ Save to Gallery</button>
     </div>
   </div>
 
   <div id="cameraModal">
     <video id="videoPreview" autoplay playsinline></video>
     <div class="cam-actions">
-      <button class="btn-reset" id="closeCamBtn">✖ Band Karein</button>
-      <button class="btn-camera" id="switchCamBtn">🔄 Camera Badlein</button>
-      <button class="btn-save" id="captureBtn">📸 Photo Khinchein</button>
+      <button class="btn-reset" id="closeCamBtn">✖ Close</button>
+      <button class="btn-camera" id="switchCamBtn">🔄 Switch</button>
+      <button class="btn-save" id="captureBtn">📸 Capture</button>
     </div>
   </div>
 
@@ -184,30 +207,8 @@
     const canvas = document.getElementById('editorCanvas');
     const ctx = canvas.getContext('2d');
 
-    // Offscreen canvas jo JPG ke beech ke white circle ko automatically transparent banayega
-    const frameCanvas = document.createElement('canvas');
-    frameCanvas.width = 1080;
-    frameCanvas.height = 1080;
-    const fCtx = frameCanvas.getContext('2d');
-    let frameReady = false;
-
-    const rawFrame = new Image();
-    rawFrame.crossOrigin = 'anonymous';
-    // Apni photo ka naam frame.jpg rakhein (ya 364014.jpg ho to yahan naam badal dein)
-    rawFrame.src = 'frame.jpg';
-
-    rawFrame.onload = () => {
-      fCtx.drawImage(rawFrame, 0, 0, 1080, 1080);
-      // Poster ke safed circle ke exact coordinates (x: 493, y: 446, radius: 281)
-      fCtx.save();
-      fCtx.globalCompositeOperation = 'destination-out';
-      fCtx.beginPath();
-      fCtx.arc(493, 446, 281, 0, Math.PI * 2);
-      fCtx.fill();
-      fCtx.restore();
-      frameReady = true;
-      render();
-    };
+    const frameImg = new Image();
+    frameImg.src = 'frame.png';
 
     let userImg = null;
     let imgX = 493, imgY = 446;
@@ -241,14 +242,16 @@
         ctx.restore();
       }
 
-      if (frameReady) {
-        ctx.drawImage(frameCanvas, 0, 0, canvas.width, canvas.height);
+      if (frameImg.complete && frameImg.naturalWidth > 0) {
+        ctx.drawImage(frameImg, 0, 0, canvas.width, canvas.height);
       }
     }
 
+    frameImg.onload = render;
+
     function fitUserImage(img) {
       userImg = img;
-      const targetSize = 580; // Circle diameter ke hisab se auto-fit
+      const targetSize = 580;
       const minSide = Math.min(img.width, img.height);
       scale = targetSize / minSide;
       zoomSlider.value = Math.min(Math.max(scale, 0.4), 2.5);
@@ -289,7 +292,7 @@
         video.style.transform = facingMode === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
         cameraModal.style.display = 'flex';
       } catch (err) {
-        alert('Camera permission nahi mili ya WhatsApp browser block kar raha hai. Kripya "Gallery Se Chunein" use karein ya link ko Chrome mein kholein.');
+        alert('Camera access was blocked. Please allow camera permission or use "Choose Photo" to select an image.');
       }
     }
 
@@ -359,7 +362,7 @@
 
     document.getElementById('saveBtn').addEventListener('click', () => {
       if (!userImg) {
-        alert('Pehle camera se photo khinchein ya gallery se chunein!');
+        alert('Please take a photo or choose one from your gallery first.');
         return;
       }
       const link = document.createElement('a');
