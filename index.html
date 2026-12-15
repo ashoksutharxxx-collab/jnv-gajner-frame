@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JNV Gajner Alumni Meet - Photo Frame</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 12px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    header h1 {
+      font-size: 1.15rem;
+      color: #facc15;
+      letter-spacing: 0.3px;
+    }
+    header p {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+    .note-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #93c5fd;
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      text-align: center;
+      max-width: 440px;
+      width: 100%;
+    }
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      background: #1e293b;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      touch-action: none;
+      border: 2px solid #334155;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+    .hint-overlay {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.78);
+      color: #f8fafc;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .controls {
+      width: 100%;
+      max-width: 420px;
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    button, .file-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.2s;
+    }
+    button:active, .file-btn:active { transform: scale(0.98); }
+    .btn-camera { background: #2563eb; color: #fff; }
+    .btn-gallery { background: #334155; color: #f8fafc; }
+    .btn-reset { background: #475569; color: #f8fafc; }
+    .btn-save { background: linear-gradient(135deg, #eab308, #ca8a04); color: #0f172a; font-weight: 700; }
+    .sliders {
+      background: #1e293b;
+      padding: 10px 12px;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      border: 1px solid #334155;
+    }
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-group label {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #eab308;
+      cursor: pointer;
+    }
+    input[type="file"] { display: none; }
+
+    /* Live Camera Modal */
+    #cameraModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.92);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #cameraModal video {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 16px;
+      background: #000;
+      transform: scaleX(-1);
+    }
+    .cam-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .cam-actions button { flex: 1; padding: 13px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>JNV Gajner Alumni Meet 2026</h1>
+    <p>Apni photo lagayein aur frame save karein</p>
+  </header>
+
+  <div class="note-box">
+    💡 WhatsApp mein camera na khule to upar <b>⋮</b> par click karke <b>"Open in Chrome"</b> karein.
+  </div>
+
+  <div class="canvas-wrapper">
+    <canvas id="editorCanvas" width="1080" height="1080"></canvas>
+    <div class="hint-overlay" id="hintText">Photo set karne ke liye ungli se khiskayein</div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-row">
+      <button class="btn-camera" id="openCamBtn">📷 Camera Kholen</button>
+      <label class="file-btn btn-gallery">
+        🖼️ Gallery Se Chunein
+        <input type="file" id="galleryInput" accept="image/*" />
+      </label>
+    </div>
+
+    <div class="sliders">
+      <div class="slider-group">
+        <label><span>☀️ Brightness</span><span id="brightVal">100%</span></label>
+        <input type="range" id="brightness" min="50" max="180" value="100" />
+      </div>
+      <div class="slider-group">
+        <label><span>🌗 Contrast</span><span id="contrastVal">100%</span></label>
+        <input type="range" id="contrast" min="60" max="160" value="100" />
+      </div>
+      <div class="slider-group">
+        <label><span>🔍 Zoom</span><span id="zoomVal">100%</span></label>
+        <input type="range" id="zoom" min="0.4" max="2.5" step="0.02" value="1" />
+      </div>
+      <div class="slider-group">
+        <label><span>🔄 Rotate</span><span id="rotateVal">0°</span></label>
+        <input type="range" id="rotate" min="-180" max="180" step="1" value="0" />
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-reset" id="resetBtn">↺ Reset</button>
+      <button class="btn-save" id="saveBtn">⬇️ Gallery Mein Save</button>
+    </div>
+  </div>
+
+  <!-- Camera Modal -->
+  <div id="cameraModal">
+    <video id="videoPreview" autoplay playsinline></video>
+    <div class="cam-actions">
+      <button class="btn-reset" id="closeCamBtn">✖ Band Karein</button>
+      <button class="btn-camera" id="switchCamBtn">🔄 Camera Badlein</button>
+      <button class="btn-save" id="captureBtn">📸 Photo Khinchein</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('editorCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const frameImg = new Image();
+    frameImg.src = 'frame.png'; // Aapki transparent circle wali PNG file
+
+    let userImg = null;
+    let imgX = 540, imgY = 460; // Circle center ke aas-paas default position
+    let scale = 1;
+    let rotation = 0;
+    let brightness = 100;
+    let contrast = 100;
+
+    // Touch / Mouse drag variables
+    let isDragging = false;
+    let startX = 0, startY = 0;
+    let initialPinchDist = null;
+    let initialScale = 1;
+
+    // UI Elements
+    const brightSlider = document.getElementById('brightness');
+    const contrastSlider = document.getElementById('contrast');
+    const zoomSlider = document.getElementById('zoom');
+    const rotateSlider = document.getElementById('rotate');
+
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Background fill (agar photo chhoti ho to safed dikhe)
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (userImg) {
+        ctx.save();
+        ctx.translate(imgX, imgY);
+        ctx.rotate((rotation * Math.PI) / 180);
+        ctx.scale(scale, scale);
+        ctx.filter = `brightness(${brightness}%) contrast(${contrast}%)`;
+        ctx.drawImage(userImg, -userImg.width / 2, -userImg.height / 2);
+        ctx.restore();
+      }
+
+      if (frameImg.complete && frameImg.naturalWidth > 0) {
+        ctx.drawImage(frameImg, 0, 0, canvas.width, canvas.height);
+      }
+    }
+
+    frameImg.onload = render;
+
+    function fitUserImage(img) {
+      userImg = img;
+      // Circle diameter ~630px ke hisab se auto-fit
+      const targetSize = 680;
+      const minSide = Math.min(img.width, img.height);
+      scale = targetSize / minSide;
+      zoomSlider.value = Math.min(Math.max(scale, 0.4), 2.5);
+      document.getElementById('zoomVal').textContent = Math.round(scale * 100) + '%';
+      imgX = 540;
+      imgY = 475; // Poster ke circle ke center ke hisab se
+      rotation = 0;
+      rotateSlider.value = 0;
+      document.getElementById('rotateVal').textContent = '0°';
+      render();
+    }
+
+    // Gallery Upload
+    document.getElementById('galleryInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => fitUserImage(img);
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Camera Handling
+    const cameraModal = document.getElementById('cameraModal');
+    const video = document.getElementById('videoPreview');
+    let stream = null;
+    let facingMode = 'user'; // 'user' = front camera, 'environment' = back camera
+
+    async function startCamera() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+      }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingMode, width: { ideal: 1080 }, height: { ideal: 1080 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        video.style.transform = facingMode === 'user' ? 'scaleX(-1)' : 'scaleX(1)';
+        cameraModal.style.display = 'flex';
+      } catch (err) {
+        alert('Camera permission nahi mili ya WhatsApp browser block kar raha hai. Kripya "Gallery Se Chunein" button use karein ya link ko Chrome mein kholein.');
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+      cameraModal.style.display = 'none';
+    }
+
+    document.getElementById('openCamBtn').addEventListener('click', startCamera);
+    document.getElementById('closeCamBtn').addEventListener('click', stopCamera);
+    document.getElementById('switchCamBtn').addEventListener('click', () => {
+      facingMode = facingMode === 'user' ? 'environment' : 'user';
+      startCamera();
+    });
+
+    document.getElementById('captureBtn').addEventListener('click', () => {
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = video.videoWidth;
+      tempCanvas.height = video.videoHeight;
+      const tCtx = tempCanvas.getContext('2d');
+      if (facingMode === 'user') {
+        tCtx.translate(tempCanvas.width, 0);
+        tCtx.scale(-1, 1);
+      }
+      tCtx.drawImage(video, 0, 0);
+      const img = new Image();
+      img.onload = () => {
+        fitUserImage(img);
+        stopCamera();
+      };
+      img.src = tempCanvas.toDataURL('image/jpeg', 0.95);
+    });
+
+    // Sliders
+    brightSlider.addEventListener('input', (e) => {
+      brightness = e.target.value;
+      document.getElementById('brightVal').textContent = brightness + '%';
+      render();
+    });
+    contrastSlider.addEventListener('input', (e) => {
+      contrast = e.target.value;
+      document.getElementById('contrastVal').textContent = contrast + '%';
+      render();
+    });
+    zoomSlider.addEventListener('input', (e) => {
+      scale = parseFloat(e.target.value);
+      document.getElementById('zoomVal').textContent = Math.round(scale * 100) + '%';
+      render();
+    });
+    rotateSlider.addEventListener('input', (e) => {
+      rotation = parseInt(e.target.value, 10);
+      document.getElementById('rotateVal').textContent = rotation + '°';
+      render();
+    });
+
+    // Reset Button
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      brightness = 100; contrast = 100; rotation = 0;
+      brightSlider.value = 100; contrastSlider.value = 100; rotateSlider.value = 0;
+      document.getElementById('brightVal').textContent = '100%';
+      document.getElementById('contrastVal').textContent = '100%';
+      document.getElementById('rotateVal').textContent = '0°';
+      if (userImg) fitUserImage(userImg);
+      else render();
+    });
+
+    // Save / Download Button
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      if (!userImg) {
+        alert('Pehle camera se photo khinchein ya gallery se chunein!');
+        return;
+      }
+      const link = document.createElement('a');
+      link.download = 'JNV_Gajner_Alumni_Meet_2026.png';
+      link.href = canvas.toDataURL('image/png', 1.0);
+      link.click();
+    });
+
+    // Mouse & Touch Drag + Pinch Zoom on Canvas
+    function getCanvasCoords(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (clientX - rect.left) * (canvas.width / rect.width),
+        y: (clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      if (!userImg) return;
+      isDragging = true;
+      const pos = getCanvasCoords(e.clientX, e.clientY);
+      startX = pos.x - imgX;
+      startY = pos.y - imgY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const pos = getCanvasCoords(e.clientX, e.clientY);
+      imgX = pos.x - startX;
+      imgY = pos.y - startY;
+      render();
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (!userImg) return;
+      if (e.touches.length === 1) {
+        isDragging = true;
+        const pos = getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
+        startX = pos.x - imgX;
+        startY = pos.y - imgY;
+      } else if (e.touches.length === 2) {
+        isDragging = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        initialPinchDist = Math.hypot(dx, dy);
+        initialScale = scale;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (!userImg) return;
+      e.preventDefault();
+      if (e.touches.length === 1 && isDragging) {
+        const pos = getCanvasCoords(e.touches[0].clientX, e.touches[0].clientY);
+        imgX = pos.x - startX;
+        imgY = pos.y - startY;
+        render();
+      } else if (e.touches.length === 2 && initialPinchDist) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        scale = Math.min(Math.max(initialScale * (dist / initialPinchDist), 0.4), 2.5);
+        zoomSlider.value = scale;
+        document.getElementById('zoomVal').textContent = Math.round(scale * 100) + '%';
+        render();
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', () => {
+      isDragging = false;
+      initialPinchDist = null;
+    });
+  </script>
+</body>
+</html>
